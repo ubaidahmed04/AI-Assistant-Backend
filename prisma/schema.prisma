@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int          @id @default(autoincrement())
+  name       String
+  email      String       @unique
+  password   String
+  avatar     String?
+  createdAt  DateTime     @default(now())
+
+  interviews Interview[]
+  resumes    Resume[]
+}
+
+model Interview {
+  id         Int               @id @default(autoincrement())
+  userId     Int
+  title      String
+  category   String
+  difficulty String
+  status     String            @default("pending")
+  score      Int?
+  createdAt  DateTime          @default(now())
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  results    InterviewResult[]
+}
+
+model InterviewResult {
+  id          Int       @id @default(autoincrement())
+  interviewId Int
+  score       Int
+  strengths   String?
+  weaknesses  String?
+  suggestions String?
+  createdAt   DateTime  @default(now())
+
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+}
+
+model Resume {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  fileUrl         String
+  atsScore        Int?
+  skillsMatch     Int?
+  missingKeywords String?
+  suggestions     String?
+  createdAt       DateTime @default(now())
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Challenge {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  difficulty  String
+  createdAt   DateTime @default(now())
+}
